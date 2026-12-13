@@ -1,1 +1,281 @@
 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PlayZone - Snake Game</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    background: #10111f;
+    color: white;
+    font-family: Arial, sans-serif;
+    text-align: center;
+}
+
+header {
+    background: #281750;
+    padding: 20px;
+}
+
+header h1 {
+    color: #a78bfa;
+    margin: 0;
+}
+
+.container {
+    padding: 20px 10px;
+}
+
+.score {
+    font-size: 20px;
+    margin: 15px;
+}
+
+canvas {
+    background: #202137;
+    border: 3px solid #8b5cf6;
+    border-radius: 10px;
+    width: min(90vw, 400px);
+    height: auto;
+    display: block;
+    margin: 15px auto;
+    touch-action: none;
+}
+
+button {
+    background: #8b5cf6;
+    color: white;
+    border: none;
+    padding: 12px 22px;
+    margin: 7px;
+    border-radius: 8px;
+    font-size: 16px;
+    cursor: pointer;
+}
+
+.controls {
+    display: grid;
+    grid-template-columns: repeat(3, 60px);
+    justify-content: center;
+    gap: 8px;
+    margin-top: 20px;
+}
+
+.controls button {
+    margin: 0;
+    padding: 12px;
+}
+
+.back {
+    display: inline-block;
+    color: #c4b5fd;
+    margin-top: 20px;
+    text-decoration: none;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <h1>🎮 PLAYZONE</h1>
+    <p>Snake Game</p>
+</header>
+
+<div class="container">
+
+    <div class="score">
+        Score: <span id="score">0</span>
+        <br><br>
+        Best: <span id="best">0</span>
+    </div>
+
+    <canvas id="game" width="400" height="400"></canvas>
+
+    <h3 id="message">Press Start to Play!</h3>
+
+    <button onclick="startGame()">Start / Restart</button>
+
+    <div class="controls">
+        <span></span>
+        <button onclick="changeDirection('UP')">⬆️</button>
+        <span></span>
+
+        <button onclick="changeDirection('LEFT')">⬅️</button>
+        <button onclick="changeDirection('DOWN')">⬇️</button>
+        <button onclick="changeDirection('RIGHT')">➡️</button>
+    </div>
+
+    <a class="back" href="../Html/index.html">← Back to Home</a>
+
+</div>
+
+<script>
+const canvas = document.getElementById("game");
+const ctx = canvas.getContext("2d");
+
+const size = 20;
+const total = 20;
+
+let snake;
+let food;
+let direction;
+let nextDirection;
+let score = 0;
+let timer = null;
+let running = false;
+
+let best = Number(localStorage.getItem("playzone_snake")) || 0;
+
+document.getElementById("best").textContent = best;
+
+function randomFood() {
+    let position;
+
+    do {
+        position = {
+            x: Math.floor(Math.random() * total),
+            y: Math.floor(Math.random() * total)
+        };
+    } while (snake.some(part =>
+        part.x === position.x && part.y === position.y
+    ));
+
+    return position;
+}
+
+function draw() {
+    ctx.clearRect(0, 0, 400, 400);
+
+    ctx.fillStyle = "#202137";
+    ctx.fillRect(0, 0, 400, 400);
+
+    ctx.fillStyle = "#facc15";
+    ctx.fillRect(food.x * size, food.y * size, size, size);
+
+    snake.forEach((part, index) => {
+        ctx.fillStyle = index === 0 ? "#a78bfa" : "#22c55e";
+        ctx.fillRect(part.x * size, part.y * size, size - 2, size - 2);
+    });
+}
+
+function startGame() {
+    clearInterval(timer);
+
+    snake = [
+        {x: 10, y: 10},
+        {x: 9, y: 10},
+        {x: 8, y: 10}
+    ];
+
+    direction = "RIGHT";
+    nextDirection = "RIGHT";
+    score = 0;
+
+    document.getElementById("score").textContent = score;
+    document.getElementById("message").textContent = "Game Started!";
+
+    food = randomFood();
+    running = true;
+
+    draw();
+    timer = setInterval(update, 130);
+}
+
+function changeDirection(newDirection) {
+    const opposite = {
+        UP: "DOWN",
+        DOWN: "UP",
+        LEFT: "RIGHT",
+        RIGHT: "LEFT"
+    };
+
+    if (newDirection !== opposite[direction]) {
+        nextDirection = newDirection;
+    }
+}
+
+function update() {
+    direction = nextDirection;
+
+    const head = {...snake[0]};
+
+    if (direction === "UP") head.y--;
+    if (direction === "DOWN") head.y++;
+    if (direction === "LEFT") head.x--;
+    if (direction === "RIGHT") head.x++;
+
+    const eating = head.x === food.x && head.y === food.y;
+
+    if (
+        head.x < 0 || head.x >= total ||
+        head.y < 0 || head.y >= total
+    ) {
+        endGame();
+        return;
+    }
+
+    const body = eating ? snake : snake.slice(0, -1);
+
+    if (body.some(part =>
+        part.x === head.x && part.y === head.y
+    )) {
+        endGame();
+        return;
+    }
+
+    snake.unshift(head);
+
+    if (eating) {
+        score += 10;
+
+        document.getElementById("score").textContent = score;
+
+        if (score > best) {
+            best = score;
+            localStorage.setItem("playzone_snake", best);
+            document.getElementById("best").textContent = best;
+        }
+
+        food = randomFood();
+    } else {
+        snake.pop();
+    }
+
+    draw();
+}
+
+function endGame() {
+    clearInterval(timer);
+    running = false;
+
+    document.getElementById("message").textContent =
+        "Game Over! Your score: " + score;
+}
+
+document.addEventListener("keydown", function(event) {
+    const keys = {
+        ArrowUp: "UP",
+        ArrowDown: "DOWN",
+        ArrowLeft: "LEFT",
+        ArrowRight: "RIGHT"
+    };
+
+    if (keys[event.key]) {
+        event.preventDefault();
+        changeDirection(keys[event.key]);
+    }
+});
+
+draw();
+</script>
+
+</body>
+</html>
