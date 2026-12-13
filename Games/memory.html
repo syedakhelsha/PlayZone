@@ -1,1 +1,253 @@
 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Memory Game | PlayZone</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: #0b1020;
+    color: white;
+    text-align: center;
+    min-height: 100vh;
+    padding: 25px 12px;
+}
+
+h1 {
+    color: #a78bfa;
+    margin: 15px 0;
+}
+
+.subtitle {
+    color: #b8bfd3;
+    margin-bottom: 20px;
+}
+
+.info {
+    display: flex;
+    justify-content: center;
+    gap: 25px;
+    margin: 20px 0;
+    font-size: 17px;
+}
+
+.info span {
+    color: #a78bfa;
+    font-weight: bold;
+}
+
+button {
+    cursor: pointer;
+    border: none;
+    font-size: 16px;
+}
+
+.restart {
+    background: #7c3aed;
+    color: white;
+    padding: 11px 22px;
+    border-radius: 8px;
+    margin-bottom: 25px;
+}
+
+.game {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+    max-width: 380px;
+    margin: auto;
+}
+
+.card {
+    aspect-ratio: 1;
+    background: #252d49;
+    border: 2px solid #6470a0;
+    border-radius: 12px;
+    font-size: clamp(25px, 8vw, 38px);
+    color: white;
+    transition: 0.2s;
+}
+
+.card:hover {
+    background: #353f66;
+}
+
+.card.open,
+.card.matched {
+    background: #6d45c5;
+    border-color: #a78bfa;
+}
+
+.card.matched {
+    background: #166534;
+    border-color: #4ade80;
+    cursor: default;
+}
+
+#message {
+    margin: 22px 0;
+    color: #4ade80;
+    font-size: 18px;
+    font-weight: bold;
+}
+
+.back {
+    display: inline-block;
+    margin-top: 25px;
+    color: #c4b5fd;
+    text-decoration: none;
+}
+
+@media (max-width: 350px) {
+    .game {
+        gap: 6px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<h1>🧠 Memory Game</h1>
+<p class="subtitle">Find all matching pairs!</p>
+
+<div class="info">
+    <p>Moves: <span id="moves">0</span></p>
+    <p>Matches: <span id="matches">0</span>/8</p>
+</div>
+
+<button class="restart" onclick="startGame()">
+    🔄 Restart Game
+</button>
+
+<div class="game" id="game"></div>
+
+<p id="message"></p>
+
+<a class="back" href="../Html/index.html">
+    ← Back to PlayZone
+</a>
+
+<script>
+const emojis = [
+    "🍎", "🍌", "🍇", "🍒",
+    "🍕", "🍔", "⚽", "🚀"
+];
+
+let firstCard = null;
+let secondCard = null;
+let lockBoard = false;
+let moves = 0;
+let matches = 0;
+
+function startGame() {
+    const game = document.getElementById("game");
+
+    let cards = [...emojis, ...emojis];
+
+    cards.sort(() => Math.random() - 0.5);
+
+    game.innerHTML = "";
+
+    firstCard = null;
+    secondCard = null;
+    lockBoard = false;
+    moves = 0;
+    matches = 0;
+
+    document.getElementById("moves").textContent = moves;
+    document.getElementById("matches").textContent = matches;
+    document.getElementById("message").textContent = "";
+
+    cards.forEach(emoji => {
+        const card = document.createElement("button");
+
+        card.className = "card";
+        card.textContent = "?";
+        card.dataset.emoji = emoji;
+        card.setAttribute("aria-label", "Hidden card");
+
+        card.addEventListener("click", () => flipCard(card));
+
+        game.appendChild(card);
+    });
+}
+
+function flipCard(card) {
+    if (
+        lockBoard ||
+        card.classList.contains("open") ||
+        card.classList.contains("matched")
+    ) {
+        return;
+    }
+
+    card.textContent = card.dataset.emoji;
+    card.classList.add("open");
+    card.setAttribute("aria-label", card.dataset.emoji);
+
+    if (!firstCard) {
+        firstCard = card;
+        return;
+    }
+
+    secondCard = card;
+    moves++;
+
+    document.getElementById("moves").textContent = moves;
+
+    if (firstCard.dataset.emoji === secondCard.dataset.emoji) {
+        firstCard.classList.add("matched");
+        secondCard.classList.add("matched");
+
+        firstCard.classList.remove("open");
+        secondCard.classList.remove("open");
+
+        matches++;
+
+        document.getElementById("matches").textContent = matches;
+
+        resetTurn();
+
+        if (matches === 8) {
+            document.getElementById("message").textContent =
+                "🎉 Congratulations! You won in " + moves + " moves!";
+        }
+    } else {
+        lockBoard = true;
+
+        setTimeout(() => {
+            firstCard.textContent = "?";
+            secondCard.textContent = "?";
+
+            firstCard.classList.remove("open");
+            secondCard.classList.remove("open");
+
+            firstCard.setAttribute("aria-label", "Hidden card");
+            secondCard.setAttribute("aria-label", "Hidden card");
+
+            resetTurn();
+        }, 800);
+    }
+}
+
+function resetTurn() {
+    firstCard = null;
+    secondCard = null;
+    lockBoard = false;
+}
+
+startGame();
+</script>
+
+</body>
+</html>
