@@ -1,1 +1,150 @@
 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Contact Us | PlayZone</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: #0b1020;
+    color: white;
+    line-height: 1.7;
+}
+
+header {
+    background: #151c35;
+    padding: 22px;
+    text-align: center;
+}
+
+header h1 {
+    color: #a78bfa;
+}
+
+main {
+    max-width: 650px;
+    margin: 40px auto;
+    padding: 25px;
+}
+
+h2 {
+    color: #a78bfa;
+    margin-bottom: 15px;
+}
+
+p {
+    color: #cbd5e1;
+    margin-bottom: 18px;
+}
+
+form {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+input, textarea {
+    padding: 13px;
+    border: 1px solid #475569;
+    border-radius: 7px;
+    background: #151c35;
+    color: white;
+    font-size: 15px;
+}
+
+textarea {
+    min-height: 130px;
+    resize: vertical;
+}
+
+button {
+    padding: 13px;
+    background: #7c3aed;
+    color: white;
+    border: none;
+    border-radius: 7px;
+    font-size: 16px;
+    cursor: pointer;
+}
+
+.back {
+    display: inline-block;
+    margin-top: 25px;
+    color: #c4b5fd;
+    text-decoration: none;
+}
+
+footer {
+    text-align: center;
+    padding: 20px;
+    color: #94a3b8;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <h1>📩 Contact PlayZone</h1>
+    <p>We would love to hear from you!</p>
+</header>
+
+<main>
+
+<h2>Get in Touch</h2>
+
+<p>
+Have questions, suggestions, or feedback about PlayZone?
+You can contact us using the form below.
+</p>
+
+<form id="contactForm">
+
+<input type="text" id="name"
+placeholder="Your Name" required>
+
+<input type="email" id="email"
+placeholder="Your Email" required>
+
+<textarea id="message"
+placeholder="Write your message..." required></textarea>
+
+<button type="submit">Send Message</button>
+
+</form>
+
+<p id="status"></p>
+
+<a class="back" href="index.html">← Back to Home</a>
+
+</main>
+
+<footer>
+    <p>© 2026 PlayZone. All rights reserved.</p>
+</footer>
+
+<script>
+document.getElementById("contactForm").addEventListener(
+    "submit", function(event) {
+        event.preventDefault();
+
+        document.getElementById("status").textContent =
+            "Thank you for your message! Please note that this demo form does not send messages yet.";
+
+        this.reset();
+    }
+);
+</script>
+
+</body>
+</html>
+
