@@ -152,6 +152,13 @@ function randomFood() {
 }
 
 function draw() {
+    snake = [
+    {x: 10, y: 10},
+    {x: 9, y: 10},
+    {x: 8, y: 10}
+];
+
+food = randomFood();
     ctx.clearRect(0, 0, 400, 400);
 
     ctx.fillStyle = "#202137";
